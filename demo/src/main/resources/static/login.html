@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital App - MediSync</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gradient-to-br from-blue-600 to-indigo-900 h-screen flex items-center justify-center p-4">
+
+<div class="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-md">
+    <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">Hospital App</h1>
+
+    <div class="flex bg-gray-100 rounded-xl p-1 mb-8">
+        <button id="tabL" class="flex-1 py-2 font-bold rounded-lg bg-white text-blue-600 shadow-sm transition">Login</button>
+        <button id="tabR" class="flex-1 py-2 font-bold rounded-lg text-gray-500 hover:text-blue-600 transition">Register</button>
+    </div>
+
+    <form id="loginForm" class="space-y-5">
+        <div>
+            <label class="block text-sm font-bold text-gray-700 mb-1">Username (Email)</label>
+            <input type="text" id="lUser" required class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+        <div>
+            <label class="block text-sm font-bold text-gray-700 mb-1">Password</label>
+            <input type="password" id="lPass" required class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition shadow-lg">Sign In</button>
+    </form>
+
+    <form id="registerForm" class="hidden space-y-4">
+        <div>
+            <label class="block text-sm font-bold text-gray-700 mb-1">Full Name</label>
+            <input type="text" id="rName" required class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+        <div>
+            <label class="block text-sm font-bold text-gray-700 mb-1">Email</label>
+            <input type="email" id="rEmail" required class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+        <div>
+            <label class="block text-sm font-bold text-gray-700 mb-1">Password</label>
+            <input type="password" id="rPass" required class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+        <div>
+            <label class="block text-sm font-bold text-gray-700 mb-1">Role</label>
+            <select id="rRole" class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+                <option value="Patient">Patient</option>
+                <option value="Doctor">Doctor</option>
+                <option value="Admin">Admin</option>
+            </select>
+        </div>
+        <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl transition shadow-lg">Create Account</button>
+    </form>
+</div>
+
+<script>
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const tabL = document.getElementById('tabL');
+    const tabR = document.getElementById('tabR');
+
+    // Toggle UI logic
+    tabR.onclick = () => {
+        loginForm.classList.add('hidden');
+        registerForm.classList.remove('hidden');
+        tabR.className = "flex-1 py-2 font-bold rounded-lg bg-white text-blue-600 shadow-sm";
+        tabL.className = "flex-1 py-2 font-bold rounded-lg text-gray-500";
+    };
+
+    tabL.onclick = () => {
+        registerForm.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+        tabL.className = "flex-1 py-2 font-bold rounded-lg bg-white text-blue-600 shadow-sm";
+        tabR.className = "flex-1 py-2 font-bold rounded-lg text-gray-500";
+    };
+
+    // LOGIN HANDLER
+    loginForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                username: document.getElementById('lUser').value,
+                password: document.getElementById('lPass').value
+            })
+        });
+        if (res.ok) window.location.href = "/dashboard.html";
+        else alert("Login Failed: No such user found.");
+    };
+
+    // REGISTER HANDLER
+    registerForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const payload = {
+            name: document.getElementById('rName').value,
+            email: document.getElementById('rEmail').value,
+            password: document.getElementById('rPass').value,
+            role: document.getElementById('rRole').value
+        };
+
+        const res = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+            alert("Account Created! Use your Email to login.");
+            location.reload();
+        } else {
+            alert("Registration Failed. Check if the server is running.");
+        }
+    };
+</script>
+</body>
+</html>

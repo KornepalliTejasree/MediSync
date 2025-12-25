@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediSync - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-slate-50 font-sans">
+
+<div class="flex min-h-screen">
+    <aside class="w-64 bg-white border-r border-gray-200 flex flex-col">
+        <div class="p-6">
+            <h1 class="text-2xl font-bold text-blue-600 flex items-center">
+                <i class="fas fa-plus-square mr-2"></i> MediSync
+            </h1>
+        </div>
+        <nav class="flex-1 px-4 space-y-2">
+            <a href="dashboard.html" class="flex items-center p-3 bg-blue-600 text-white rounded-lg"><i class="fas fa-th-large w-6"></i> Dashboard</a>
+            <a href="patient.html" class="flex items-center p-3 text-gray-600 hover:bg-gray-100 rounded-lg"><i class="fas fa-user-injured w-6"></i> Patients</a>
+            <a href="doctor.html" class="flex items-center p-3 text-gray-600 hover:bg-gray-100 rounded-lg"><i class="fas fa-user-md w-6"></i> Doctors</a>
+            <a href="appointment.html" class="flex items-center p-3 text-gray-600 hover:bg-gray-100 rounded-lg"><i class="fas fa-calendar-check w-6"></i> Appointments</a>
+            <hr class="my-4">
+            <a href="laboratory.html" class="flex items-center p-3 text-gray-600 hover:bg-gray-100 rounded-lg"><i class="fas fa-flask w-6"></i> Lab Tests</a>
+            <a href="pharmacy.html" class="flex items-center p-3 text-gray-600 hover:bg-gray-100 rounded-lg"><i class="fas fa-pills w-6"></i> Pharmacy</a>
+            <a href="WardAndBed.html" class="flex items-center p-3 text-gray-600 hover:bg-gray-100 rounded-lg"><i class="fas fa-bed w-6"></i> Ward & Bed</a>
+        </nav>
+        <div class="p-4 border-t">
+            <a href="login.html" class="flex items-center p-3 text-red-500 hover:bg-red-50 rounded-lg"><i class="fas fa-sign-out-alt w-6"></i> Logout</a>
+        </div>
+    </aside>
+
+    <main class="flex-1 p-8">
+        <header class="mb-8">
+            <h2 class="text-3xl font-bold text-gray-800">Dashboard Overview</h2>
+            <p class="text-gray-500">Welcome back, <span class="text-blue-600 font-semibold">Dr. Alex</span></p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-sm text-gray-500">Total Patients</p>
+                        <h3 id="totalPatients" class="text-3xl font-bold">142</h3>
+                    </div>
+                    <span class="bg-green-100 text-green-600 px-2 py-1 rounded text-xs">+12%</span>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-sm text-gray-500">Doctors On Duty</p>
+                        <h3 id="activeDoctors" class="text-3xl font-bold">24</h3>
+                    </div>
+                    <span class="bg-blue-100 text-blue-600 px-2 py-1 rounded text-xs">Active</span>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-sm text-gray-500">Appointments</p>
+                        <h3 id="totalAppointments" class="text-3xl font-bold">86</h3>
+                    </div>
+                    <span class="bg-orange-100 text-orange-600 px-2 py-1 rounded text-xs">Today</span>
+                </div>
+            </div>
+        </div>
+
+        <h4 class="text-lg font-semibold mb-4 text-gray-700">Quick Actions</h4>
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-8">
+            <button onclick="location.href='patient.html'" class="bg-white p-4 rounded-lg border hover:shadow-md transition text-center">
+                <i class="fas fa-user-plus text-blue-500 mb-2 block text-xl"></i>
+                <span class="text-sm font-medium">Add Patient</span>
+            </button>
+            <button onclick="location.href='appointment.html'" class="bg-white p-4 rounded-lg border hover:shadow-md transition text-center">
+                <i class="fas fa-calendar-plus text-red-500 mb-2 block text-xl"></i>
+                <span class="text-sm font-medium">Book Visit</span>
+            </button>
+            <button onclick="location.href='bill.html'" class="bg-white p-4 rounded-lg border hover:shadow-md transition text-center">
+                <i class="fas fa-file-invoice-dollar text-green-500 mb-2 block text-xl"></i>
+                <span class="text-sm font-medium">New Bill</span>
+            </button>
+            <button onclick="location.href='laboratory.html'" class="bg-white p-4 rounded-lg border hover:shadow-md transition text-center">
+                <i class="fas fa-microscope text-yellow-500 mb-2 block text-xl"></i>
+                <span class="text-sm font-medium">Lab Test</span>
+            </button>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-6 border-b flex justify-between items-center">
+                <h4 class="font-bold text-gray-700">Recent Admissions</h4>
+                <a href="#" class="text-blue-600 text-sm font-medium">View All</a>
+            </div>
+            <table class="w-full text-left">
+                <thead class="bg-gray-50 text-gray-500 text-sm uppercase">
+                <tr>
+                    <th class="p-4">Patient</th>
+                    <th class="p-4">Dept</th>
+                    <th class="p-4">Doctor</th>
+                    <th class="p-4">Status</th>
+                </tr>
+                </thead>
+                <tbody id="admissionTable" class="divide-y divide-gray-100">
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<script>
+    // Fetch data from Spring Boot API on load
+    async function loadDashboardData() {
+        try {
+            // Example API calls to your Controllers
+            const patients = await fetch('/api/patients/count').then(res => res.json());
+            const appointments = await fetch('/api/appointments/today').then(res => res.json());
+
+            document.getElementById('totalPatients').innerText = patients;
+            document.getElementById('totalAppointments').innerText = appointments;
+        } catch (err) {
+            console.log("Connect your backend to see live data");
+        }
+    }
+    window.onload = loadDashboardData;
+</script>
+</body>
+</html>

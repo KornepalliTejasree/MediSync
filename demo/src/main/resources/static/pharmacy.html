@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacy Requests</title>
+    <style>
+        body { font-family: Arial, sans-serif; background:#f9f9f9; margin:0; padding:20px; }
+        .container { max-width:900px; margin:auto; }
+        h1,h2 { text-align:center; color:#333; }
+        .form-container,.requests-container { background:#fff; padding:20px; margin:20px 0; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,0.1); }
+        input, button, select { padding:10px; margin:5px 0; width:100%; box-sizing:border-box; }
+        button { background:#28a745; color:white; border:none; cursor:pointer; }
+        button:hover { background:#218838; }
+        table { width:100%; border-collapse:collapse; margin-top:10px; }
+        th, td { border:1px solid #ddd; padding:10px; text-align:center; }
+        th { background:#28a745; color:white; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Pharmacy Request Service</h1>
+
+    <div class="form-container">
+        <h2>Create Pharmacy Request</h2>
+        <form id="pharmacyForm">
+            <input type="text" id="patientName" placeholder="Patient Name" required>
+            <input type="text" id="contactNumber" placeholder="Contact Number" required>
+            <input type="text" id="medicineName" placeholder="Medicine Name" required>
+            <input type="number" id="quantity" placeholder="Quantity" min="1" required>
+            <button type="submit">Create Request</button>
+        </form>
+    </div>
+
+    <div class="requests-container">
+        <h2>Upcoming Requests</h2>
+        <table id="requestsTable">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Patient Name</th>
+                <th>Contact</th>
+                <th>Medicine</th>
+                <th>Quantity</th>
+                <th>Status</th>
+                <th>Update Status</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const apiUrl = "/api/pharmacy";
+
+    // Create new request
+    document.getElementById("pharmacyForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        const requestData = {
+            patientName: document.getElementById("patientName").value,
+            contactNumber: document.getElementById("contactNumber").value,
+            medicineName: document.getElementById("medicineName").value,
+            quantity: parseInt(document.getElementById("quantity").value)
+        };
+        fetch(`${apiUrl}/request`, {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify(requestData)
+        }).then(res=>res.json())
+        .then(()=>{ alert("Request created successfully!"); document.getElementById("pharmacyForm").reset(); loadRequests(); })
+        .catch(err=>console.error(err));
+    });
+
+    // Load upcoming requests
+    function loadRequests() {
+        fetch(`${apiUrl}/upcoming`)
+        .then(res=>res.json())
+        .then(data=>{
+            const tbody = document.querySelector("#requestsTable tbody");
+            tbody.innerHTML = "";
+            data.forEach(req=>{
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${req.id}</td>
+                    <td>${req.patientName}</td>
+                    <td>${req.contactNumber}</td>
+                    <td>${req.medicineName}</td>
+                    <td>${req.quantity}</td>
+                    <td>${req.status}</td>
+                    <td>
+                        <select onchange="updateStatus(${req.id}, this.value)">
+                            <option value="">Update</option>
+                            <option value="PENDING">PENDING</option>
+                            <option value="PROCESSING">PROCESSING</option>
+                            <option value="COMPLETED">COMPLETED</option>
+                            <option value="CANCELLED">CANCELLED</option>
+                        </select>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }).catch(err=>console.error(err));
+    }
+
+    // Update status
+    function updateStatus(id,status){
+        if(!status) return;
+        fetch(`${apiUrl}/${id}/status?status=${status}`,{method:"PUT"})
+        .then(()=>loadRequests())
+        .catch(err=>console.error(err));
+    }
+
+    // Initial load
+    loadRequests();
+</script>
+</body>
+</html>

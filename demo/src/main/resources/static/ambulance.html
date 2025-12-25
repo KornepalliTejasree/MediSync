@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ambulance Service</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f9f9f9;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        .form-container, .requests-container {
+            background-color: #fff;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        input, button, select {
+            padding: 10px;
+            margin: 5px 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #007BFF;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Ambulance Request Service</h1>
+
+    <!-- Request Form -->
+    <div class="form-container">
+        <h2>Request Ambulance</h2>
+        <form id="ambulanceForm">
+            <input type="text" id="patientName" placeholder="Patient Name" required>
+            <input type="text" id="contactNumber" placeholder="Contact Number" required>
+            <input type="text" id="pickupLocation" placeholder="Pickup Location" required>
+            <input type="text" id="emergencyType" placeholder="Emergency Type" required>
+            <button type="submit">Request Ambulance</button>
+        </form>
+    </div>
+
+    <!-- List of Requests -->
+    <div class="requests-container">
+        <h2>All Requests</h2>
+        <table id="requestsTable">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Patient Name</th>
+                <th>Contact</th>
+                <th>Pickup Location</th>
+                <th>Emergency Type</th>
+                <th>Status</th>
+                <th>Update Status</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const apiUrl = "http://localhost:8080/api/ambulance"; // Replace with your backend URL
+
+    // Submit Ambulance Request
+    document.getElementById("ambulanceForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        const requestData = {
+            patientName: document.getElementById("patientName").value,
+            contactNumber: document.getElementById("contactNumber").value,
+            pickupLocation: document.getElementById("pickupLocation").value,
+            emergencyType: document.getElementById("emergencyType").value
+        };
+
+        fetch(`${apiUrl}/request`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(requestData)
+        })
+        .then(res => res.json())
+        .then(data => {
+            alert("Ambulance requested successfully!");
+            document.getElementById("ambulanceForm").reset();
+            loadRequests();
+        })
+        .catch(err => console.error("Error:", err));
+    });
+
+    // Load All Requests
+    function loadRequests() {
+        fetch(apiUrl)
+        .then(res => res.json())
+        .then(data => {
+            const tbody = document.querySelector("#requestsTable tbody");
+            tbody.innerHTML = "";
+            data.forEach(req => {
+                const row = document.createElement("tr");
+
+                row.innerHTML = `
+                    <td>${req.id}</td>
+                    <td>${req.patientName}</td>
+                    <td>${req.contactNumber}</td>
+                    <td>${req.pickupLocation}</td>
+                    <td>${req.emergencyType}</td>
+                    <td>${req.status}</td>
+                    <td>
+                        <select onchange="updateStatus(${req.id}, this.value)">
+                            <option value="">Update</option>
+                            <option value="REQUESTED">REQUESTED</option>
+                            <option value="ON THE WAY">ON THE WAY</option>
+                            <option value="COMPLETED">COMPLETED</option>
+                            <option value="CANCELLED">CANCELLED</option>
+                        </select>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        })
+        .catch(err => console.error("Error:", err));
+    }
+
+    // Update Request Status
+    function updateStatus(id, status) {
+        if(!status) return;
+
+        fetch(`${apiUrl}/${id}/status?status=${status}`, {
+            method: "PUT"
+        })
+        .then(res => res.json())
+        .then(() => loadRequests())
+        .catch(err => console.error("Error:", err));
+    }
+
+    // Initial load
+    loadRequests();
+</script>
+</body>
+</html>

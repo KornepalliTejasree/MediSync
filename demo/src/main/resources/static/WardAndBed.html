@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hospital Management Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .tab-content { margin-top: 20px; }
+    </style>
+</head>
+<body>
+<div class="container mt-5">
+    <h1 class="text-center mb-4">Hospital Management Dashboard</h1>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs" id="dashboardTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="ward-tab" data-bs-toggle="tab" data-bs-target="#ward" type="button" role="tab">Ward Management</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="bed-tab" data-bs-toggle="tab" data-bs-target="#bed" type="button" role="tab">Bed Management</button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="dashboardTabsContent">
+
+        <!-- Ward Management Tab -->
+        <div class="tab-pane fade show active" id="ward" role="tabpanel">
+            <h3 class="mt-3">Add New Ward</h3>
+            <form id="wardForm">
+                <div class="mb-3">
+                    <label>Ward Name</label>
+                    <input type="text" id="wardName" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label>Total Beds</label>
+                    <input type="number" id="totalBeds" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Ward</button>
+            </form>
+
+            <h3 class="mt-4">All Wards</h3>
+            <table class="table table-bordered" id="wardTable">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Total Beds</th>
+                    <th>Occupied Beds</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <!-- Bed Management Tab -->
+        <div class="tab-pane fade" id="bed" role="tabpanel">
+            <h3 class="mt-3">Add New Bed</h3>
+            <form id="bedForm">
+                <div class="mb-3">
+                    <label>Select Ward</label>
+                    <select id="bedWardSelect" class="form-select" required></select>
+                </div>
+                <div class="mb-3">
+                    <label>Bed Number</label>
+                    <input type="text" id="bedNumber" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label>Status</label>
+                    <select id="bedStatus" class="form-select" required>
+                        <option value="AVAILABLE">AVAILABLE</option>
+                        <option value="OCCUPIED">OCCUPIED</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-success">Add Bed</button>
+            </form>
+
+            <h3 class="mt-4">All Beds</h3>
+            <table class="table table-bordered" id="bedTable">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Ward Name</th>
+                    <th>Bed Number</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const wardApi = 'http://localhost:8080/api/wards';
+    const bedApi = 'http://localhost:8080/api/beds';
+
+    // Load Wards for Ward Table and Bed Dropdown
+    function loadWards() {
+        fetch(wardApi)
+        .then(res => res.json())
+        .then(data => {
+            const tbody = document.querySelector('#wardTable tbody');
+            tbody.innerHTML = '';
+            const select = document.getElementById('bedWardSelect');
+            select.innerHTML = '<option value="">Select Ward</option>';
+            data.forEach(w => {
+                // Ward Table
+                tbody.innerHTML += `<tr>
+                    <td>${w.wardId}</td>
+                    <td>${w.wardName}</td>
+                    <td>${w.totalBeds}</td>
+                    <td>${w.occupiedBeds}</td>
+                </tr>`;
+                // Bed Form Dropdown
+                select.innerHTML += `<option value="${w.wardId}">${w.wardName}</option>`;
+            });
+        });
+    }
+
+    // Load Beds for Bed Table
+    function loadBeds() {
+        fetch(bedApi)
+        .then(res => res.json())
+        .then(data => {
+            const tbody = document.querySelector('#bedTable tbody');
+            tbody.innerHTML = '';
+            data.forEach(b => {
+                tbody.innerHTML += `<tr>
+                    <td>${b.bedId}</td>
+                    <td>${b.ward.wardName}</td>
+                    <td>${b.bedNumber}</td>
+                    <td>${b.status}</td>
+                </tr>`;
+            });
+        });
+    }
+
+    // Ward Form Submission
+    document.getElementById('wardForm').addEventListener('submit', function(e){
+        e.preventDefault();
+        const ward = {
+            wardName: document.getElementById('wardName').value,
+            totalBeds: parseInt(document.getElementById('totalBeds').value),
+            occupiedBeds: 0
+        };
+        fetch(wardApi, {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify(ward)
+        }).then(() => {
+            this.reset();
+            loadWards();
+        });
+    });
+
+    // Bed Form Submission
+    document.getElementById('bedForm').addEventListener('submit', function(e){
+        e.preventDefault();
+        const wardId = document.getElementById('bedWardSelect').value;
+        const bed = {
+            bedNumber: document.getElementById('bedNumber').value,
+            status: document.getElementById('bedStatus').value,
+            ward: { wardId: parseInt(wardId) }
+        };
+        fetch(bedApi, {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify(bed)
+        }).then(() => {
+            this.reset();
+            loadBeds();
+            loadWards(); // Refresh ward table to update occupiedBeds if needed
+        });
+    });
+
+    // Initial Load
+    loadWards();
+    loadBeds();
+</script>
+</body>
+</html>
